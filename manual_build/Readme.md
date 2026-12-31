@@ -58,6 +58,46 @@ It is also recommended to install Docker Compose as it can simplify the process 
   Full path to a folder on your host machine which will store the files downloaded by qBittorrent.
   Using a relative path will not work.
 
+### Advanced build arguments
+
+These optional build arguments select the source code that is used when `QBT_VERSION` is `devel`.
+They have no effect when building a release version.
+
+* `QBT_REPO_URL` \
+  The URL of the qBittorrent git repository. \
+  Defaults to `https://github.com/qbittorrent/qBittorrent.git`.
+* `QBT_REPO_REF` \
+  The branch, tag or commit hash to build. A commit hash must be the full hash, not an abbreviated one. \
+  Defaults to `HEAD`, which is the latest commit of the default branch.
+
+For example, to build a branch from a fork:
+
+* Using Docker (not Docker Compose):
+
+  ```shell
+  export \
+    QBT_VERSION=devel
+  docker build \
+    --build-arg QBT_VERSION \
+    --build-arg QBT_REPO_URL=https://github.com/<user>/qBittorrent.git \
+    --build-arg QBT_REPO_REF=<branch> \
+    -t qbittorrent-nox:"$QBT_VERSION" \
+    .
+  ```
+
+* Using Docker Compose:
+
+  ```shell
+  docker compose build \
+    --build-arg QBT_VERSION \
+    --build-arg QBT_REPO_URL=https://github.com/<user>/qBittorrent.git \
+    --build-arg QBT_REPO_REF=<branch>
+  ```
+
+> [!NOTE]
+> Docker may reuse a cached build even if the branch has new commits. \
+> To avoid this, set `QBT_REPO_REF` to a commit hash or add `--no-cache` to the build command.
+
 ## Running the container
 
 * Using Docker (not Docker Compose), simply run:
