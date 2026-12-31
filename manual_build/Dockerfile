@@ -92,14 +92,25 @@ RUN \
   cmake --build build -j $(nproc) && \
   cmake --install build
 
+# source of the `devel` version, unused when building a release version
+# declared here so that changing them won't invalidate the build cache of the steps above
+ARG QBT_REPO_URL="https://github.com/qbittorrent/qBittorrent.git" \
+    QBT_REPO_REF="HEAD"
+
 # build qbittorrent
 RUN \
   if [ "${QBT_VERSION}" = "devel" ]; then \
-    git clone \
+    git init qBittorrent && \
+    cd qBittorrent && \
+    git fetch \
       --depth 1 \
-      --recurse-submodules \
-      https://github.com/qbittorrent/qBittorrent.git && \
-    cd qBittorrent ; \
+      "${QBT_REPO_URL}" \
+      "${QBT_REPO_REF}" && \
+    git checkout --detach FETCH_HEAD && \
+    git submodule update \
+      --depth 1 \
+      --init \
+      --recursive ; \
   else \
     wget "https://github.com/qbittorrent/qBittorrent/archive/refs/tags/release-${QBT_VERSION}.tar.gz" && \
     tar -xf "release-${QBT_VERSION}.tar.gz" && \
@@ -128,7 +139,7 @@ RUN \
   cd .. && \
   if [ "${QBT_VERSION}" = "devel" ]; then \
     cd qBittorrent && \
-    echo "qBittorrent git $(git rev-parse HEAD)" >> /sbom.txt && \
+    echo "qBittorrent git $(git rev-parse HEAD) ${QBT_REPO_URL}" >> /sbom.txt && \
     cd .. ; \
   else \
     echo "qBittorrent ${QBT_VERSION}" >> /sbom.txt ; \
